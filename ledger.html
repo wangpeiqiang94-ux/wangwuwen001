@@ -1,0 +1,62 @@
+<!doctype html><html lang="zh-CN"><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1"><title>小满记账</title>
+<style>
+*{box-sizing:border-box}body{background:#f5f5ef;color:#193e36;font:15px system-ui;margin:0 auto;padding:22px 5%;max-width:1080px;font-variant-numeric:tabular-nums}header,.row{display:flex;align-items:center;justify-content:space-between;gap:10px}header{margin-bottom:26px;font-size:21px}button,input,select{font:inherit;color:inherit;background:white;border:1px solid #dae1db;padding:10px;border-radius:10px;min-width:0}button{cursor:pointer;font-size:14px}button:hover{border-color:#139576}button:disabled{opacity:.5}article,section,dialog{padding:24px;border:0;border-radius:21px;background:white;color:inherit}article{background:radial-gradient(circle at 92% 0,#efcd76 0 42px,transparent 43px),repeating-radial-gradient(circle at 100% 145%,transparent 0 15px,#ffffff12 16px 17px),#13483f;color:white}h1{font-size:clamp(26px,5vw,43px);margin:5px 0 20px;overflow-wrap:anywhere}h2{font-size:18px;margin:0}small,footer{color:#62766f}article b{display:block;font-size:18px;margin-top:4px}main{display:grid;grid-template-columns:1.6fr 1fr;gap:18px;margin:18px 0}section{min-width:0}.primary{background:#c4f188;color:#133f34;border:none;font-weight:bold;padding:12px 20px}.entry{border:0;border-top:1px solid #eee;width:100%;text-align:left;padding:15px 0;border-radius:0}.entry span{overflow-wrap:anywhere;flex:1}.entry strong{white-space:nowrap}.plus{color:#08865e}p{text-align:center;color:#657973;padding:22px 0}dialog{width:min(410px,94vw)}dialog::backdrop{background:#082b2680}label{display:block;margin:14px 0}label>*{width:100%;margin-top:6px}#ring{width:144px;height:144px;margin:22px auto;border-radius:50%;display:grid;place-items:center}#ring b{background:white;border-radius:50%;width:106px;line-height:106px;text-align:center}i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px}footer{text-align:center;font-size:13px}@media(max-width:680px){main{grid-template-columns:1fr}section,article{padding:17px}article .row{flex-wrap:wrap}header{font-size:17px}}
+</style>
+<header><b>◒ 小满记账</b><input type=month id=month aria-label=账单月份 required></header>
+<article>本月结余（元）<h1 id=balance></h1><div class=row><div>↙ 收入<b id=inc></b></div><div>↗ 支出<b id=out></b></div><button class=primary onclick="edit()">＋ 记一笔</button></div></article>
+<main><section><div class=row><h2>收支明细</h2><button id=download>导出本月 CSV</button></div><br><div id=list></div></section>
+<section><h2>支出分类</h2><div id=ring></div><div id=legend></div></section></main>
+<footer>仅保存在当前浏览器 · 请定期导出账单</footer>
+<dialog id=box><form id=form><div class=row><h2 id=titleText></h2><button type=button onclick="box.close()" aria-label=关闭>✕</button></div>
+<label>收支类型<select id=kind onchange="categories()"><option>支出</option><option>收入</option></select></label>
+<label>金额（元）<input id=amount type=number step=.01 min=.01 max=999999999 required placeholder="0.00" inputmode=decimal></label>
+<label>分类<select id=cat></select></label><label>日期<input type=date required id=day max=9999-12-31></label><label>备注<input id=memo maxlength=60 placeholder="选填"></label>
+<div class=row><button type=button id=del style="color:#bc4935">删除</button><button class=primary>保存账单</button></div></form></dialog>
+<script>
+const today=()=>{let d=new Date();return new Date(+d-d.getTimezoneOffset()*60000).toISOString().slice(0,10)}
+const money=n=>'¥'+(n/100).toLocaleString('zh-CN',{minimumFractionDigits:2,maximumFractionDigits:2})
+const key='xiaoman-v1',colors=['#228875','#f3b450','#819ee3','#ed8a78','#967cca','#87bb64','#529bb0','#998572']
+let data=[],rows=[],index
+try{data=JSON.parse(localStorage.getItem(key)||'[]')}catch{alert('无法读取账本，请检查浏览器存储权限。')}
+month.value=today().slice(0,7)
+month.onchange=()=>{if(!month.value)month.value=today().slice(0,7);render()}
+function categories(){cat.replaceChildren(...(kind.selectedIndex?['工资','奖金','兼职','理财','其他']:['餐饮','交通','购物','居家','娱乐','医疗','学习','其他']).map(c=>new Option(c,c)))}
+function edit(i=-1){
+ index=i;let r=data[i];titleText.textContent=r?'编辑账单':'记一笔';del.hidden=!r
+ kind.selectedIndex=r?.v>0?1:0;categories();if(r)cat.value=r.c
+ amount.value=r?Math.abs(r.v)/100:'';memo.value=r?.m||''
+ day.value=r?.d||(today().startsWith(month.value)?today():month.value+'-01')
+ box.showModal();amount.focus()
+}
+function save(next){
+ try{if((localStorage.getItem(key)||'[]')!==JSON.stringify(data))return alert('账本有变化，请刷新后重试。');localStorage.setItem(key,JSON.stringify(next))}catch{return alert('保存失败，请检查浏览器存储权限和空间。')}
+ data=next;box.close();render()
+}
+form.onsubmit=e=>{e.preventDefault();let next=data.slice();next[index<0?next.length:index]={d:day.value,c:cat.value,m:memo.value.trim(),v:Math.round(amount.value*100)*(kind.selectedIndex?1:-1)};month.value=day.value.slice(0,7);save(next)}
+del.onclick=()=>{if(confirm('确定删除这笔账单？'))save(data.filter((_,i)=>i!==index))}
+function render(){
+ rows=data.filter(r=>r.d.startsWith(month.value+'-')).reverse().sort((a,b)=>b.d.localeCompare(a.d))
+ let income=0,expense=0,groups={}
+ list.innerHTML=rows.length?'':'<p>本月还没有账单<br><small>点击「记一笔」记录第一笔收支</small></p>'
+ download.disabled=!rows.length
+ for(let r of rows){
+ if(r.v>0)income+=r.v;else{expense-=r.v;groups[r.c]=(groups[r.c]||0)-r.v}
+ let b=document.createElement('button');b.className='entry row';b.innerHTML='<span></span><strong></strong>'
+ b.firstChild.textContent=r.c;let s=document.createElement('small');s.textContent=r.d.slice(5)+'  '+r.m;b.firstChild.append(document.createElement('br'),s)
+ b.lastChild.textContent=(r.v>0?'+':'−')+money(Math.abs(r.v));if(r.v>0)b.lastChild.className='plus'
+ b.onclick=()=>edit(data.indexOf(r));list.append(b)
+ }
+ balance.textContent=money(income-expense);inc.textContent=money(income);out.textContent=money(expense)
+ let pos=0;legend.innerHTML=expense?'':'<center>暂无支出</center>'
+ let stops=Object.entries(groups).sort((a,b)=>b[1]-a[1]).map(([c,v],i)=>{
+ let start=pos;pos+=100*v/expense
+ legend.innerHTML+='<div class=row style="margin:12px 0"><span><i style="background:'+colors[i]+'"></i>'+String(c).replaceAll('<','&lt;')+' <small>'+Math.round(v*100/expense)+'%</small></span>'+money(v)+'</div>'
+ return colors[i]+' '+start+'% '+pos+'%'})
+ ring.style.background=expense?'conic-gradient('+stops.join(',')+')':'#edf1ec';ring.innerHTML='<b>'+stops.length+' 个分类</b>'
+}
+download.onclick=()=>{
+ let csv=['日期,类型,分类,金额（元）,备注',...rows.map(r=>[r.d,r.v>0?'收入':'支出',r.c,(Math.abs(r.v)/100).toFixed(2),'"'+r.m.replace(/^[=+@-]/,"'$&").replaceAll('"','""')+'"'].join(','))].join('\r\n')
+ let a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff',csv],{type:'text/csv'}));a.download=month.value+'账单.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
+}
+render()
+</script></html>

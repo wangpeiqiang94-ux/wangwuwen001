@@ -2,7 +2,7 @@
 <style>
 *{box-sizing:border-box}body{background:#f4f5f1;color:#203f40;margin:auto;max-width:1120px;padding:24px 4%;font:15px Arial,"Microsoft Yahei",sans-serif}header,.row,form,label,a{display:flex;align-items:center;gap:10px}header,.row{justify-content:space-between}header{margin-bottom:22px;font-size:20px}small,p{font-size:13px;color:#647977}button,input{font:inherit;color:inherit;border:0;padding:10px;border-radius:10px;background:#f2f5f3;min-width:0}button{cursor:pointer;font-size:14px}button:hover,a:hover{background:#deebe6}article,section,dialog{background:white;border-radius:22px;padding:24px;border:none;color:inherit}article{position:relative;overflow:hidden;background:#f9e5c9;padding:32px}svg{position:absolute;right:0;bottom:0;height:100%;width:100%}article div{position:relative}time{font:600 clamp(46px,6vw,74px) Arial;letter-spacing:-2px;display:block;margin:6px 0}main{display:grid;grid-template-columns:1.4fr 1fr;gap:18px;margin:18px 0}section{min-width:0}h2{font-size:18px;margin:0}input:not([type=checkbox]){flex:1;padding:13px}form{margin:18px 0}.primary,#grid .active{background:#21685b;color:white}.primary{padding:13px 19px}.primary:hover{background:#194f43}#grid{display:grid;grid-template-columns:repeat(7,1fr);margin-top:15px;text-align:center;gap:3px}#grid button{background:transparent;position:relative;padding:9px 0}#grid button:hover{box-shadow:inset 0 0 0 1px #82bcaf}#grid small{padding:6px 0}.dot:after{content:'';position:absolute;bottom:2px;left:46%;background:#f09c56;width:5px;height:5px;border-radius:100%}#tasks .row{border-bottom:1px solid #eef2ee;padding:7px 0}label{overflow-wrap:anywhere;cursor:pointer;flex:1}input[type=checkbox]{width:18px;height:18px;flex:none;accent-color:#21685b}label:has(:checked){text-decoration:line-through;color:#81938b}#tasks button{background:none;color:#728782;font-size:18px}p{text-align:center;margin:50px auto;line-height:2}#links{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;margin-top:18px}a{text-decoration:none;background:#f6f7f5;color:inherit;padding:12px;border-radius:13px;overflow-wrap:anywhere;font-size:14px}a:after{content:'↗';margin-left:auto;color:#758983}i{font:bold 16px Arial;color:white;border-radius:10px;display:grid;place-items:center;width:32px;height:32px;flex:none}dialog{width:min(94%,420px)}dialog::backdrop{background:#122e2c66}dialog form{display:grid}#manage .row{margin-top:6px;overflow-wrap:anywhere}progress{width:100%;height:6px;accent-color:#21685b}#nav button{padding:7px 10px} @media(max-width:760px){main{grid-template-columns:1fr}section,article{padding:17px}svg{width:150%;right:-26%}article{height:185px}#links{grid-template-columns:1fr 1fr}a{padding:8px;gap:6px}header{font-size:17px}}
 #weatherRow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:white;border-radius:16px;margin-top:14px;padding:12px 18px}#weatherRow a{margin-left:auto;font-size:12px;padding:5px}#results button{margin:4px}#grid em{display:block;font:11px sans-serif;margin-top:3px;opacity:.85}#grid .rest{color:#b84e28;background:#fff1e7}#grid .work{color:#245f9a;background:#edf5ff}#grid button.active{color:white;background:#21685b}#detail{display:block;margin-top:12px;line-height:1.7}#lunarNow{display:block;margin-top:7px;font-size:14px;width:fit-content;background:#fff6e7cc;border-radius:8px;padding:4px 8px}#searchCity input{width:100%}</style>
-<header><b>🌤️ 日和 · 个人工作台</b><small id=statusText>仅本机保存</small></header>
+<header><b>🌤️ 日和 · 个人工作台</b><small id=statusText>仅本机保存</small><button onclick="account.showModal()">账号与同步</button></header>
 <article><svg viewBox="0 0 1000 220" preserveAspectRatio="none" aria-hidden="true">
 <defs><linearGradient id=sky x2="0" y2="1"><stop stop-color="#fae8d4"/><stop offset="1" stop-color="#ffcf9b"/></linearGradient></defs>
 <path fill="url(#sky)" d="M0 0H1000V220H0Z"/><circle cx="750" cy="97" r="60" fill="#ff9659"/>
@@ -14,6 +14,36 @@
 <div><b id=greet></b><time id=clock></time><span id=stamp></span><span id=lunarNow></span></div></article>
 <div id=weatherRow><button id=place onclick="chooser.showModal()"></button><b id=weather></b><button onclick="refreshWeather()">刷新</button><a href="https://open-meteo.com/" target="_blank" rel=noopener>Open-Meteo</a></div>
 <dialog id=chooser><div class=row><h2>切换天气城市</h2><button onclick="chooser.close()">关闭</button></div><form id=searchCity><input id=cityQuery required maxlength=60 placeholder="输入城市名，例如上海"><button class=primary>搜索</button></form><div id=results></div></dialog>
+<style>
+#tools{display:grid;grid-template-columns:1fr 1.4fr 1fr;gap:14px;margin-top:16px}
+#tools section{padding:18px}#tools b{display:block;font-size:28px;margin:14px 0;font-variant-numeric:tabular-nums}
+textarea{font:inherit;width:100%;resize:vertical;border:0;border-radius:10px;padding:12px;background:#f4f6f3;margin-top:10px}
+#account form{display:grid}#account small{display:block;line-height:1.6}#account button{margin:3px 0}#msg{color:#94541c;overflow-wrap:anywhere}
+#book{width:min(1000px,96vw);padding:12px}iframe{border:0;width:100%;height:76vh}
+@media(max-width:760px){#tools{grid-template-columns:1fr}header{flex-wrap:wrap}#statusText{display:none}}
+</style>
+<div id=tools>
+<section><div class=row><h2>番茄钟</h2><button id=mode>专注 25 分</button></div><b id=digits>25:00</b><button class=primary id=run>开始</button> <button id=resetTimer>重置</button></section>
+<section><div class=row><h2>记事本</h2><small id=noteStatus>本机自动保存</small></div><textarea id=pad rows=4 placeholder="随手写下灵感…" aria-label=记事本></textarea></section>
+<section><h2>本月结余</h2><b id=sum></b><button class=primary id=openBook>记账与明细 ↗</button></section>
+</div>
+<dialog id=book><div class=row><h2>个人记账</h2><button onclick="book.close()">返回工作台</button></div><iframe title=账本 id=frame></iframe></dialog>
+<dialog id=account>
+<div class=row><h2>账号与同步</h2><button onclick="account.close()">关闭</button></div>
+<small>仅限个人设备。退出后本机内容仍保留。请只连接自己的 Supabase 项目。</small>
+<form id=auth>
+<details open id=cfg><summary>连接 Supabase</summary>
+<a href="https://github.com/wangpeiqiang94-ux/wangwuwen001#readme" target=_blank rel=noopener>首次开通指南</a>
+<input style="width:100%" id=endpoint placeholder="https://项目编号.supabase.co" required type=url>
+<input style="width:100%" id=pub placeholder="sb_publishable_…" required></details>
+<input type=email required id=email placeholder=邮箱 autocomplete=username>
+<input type=password required minlength=8 id=pass placeholder="密码（至少 8 位）" autocomplete=current-password>
+<button class=primary>登录</button><button value=signup>注册</button></form>
+<div id=syncBox hidden><strong id=who></strong>
+<small>先下载再编辑，完成后上传。同步包含待办、导航、城市、笔记和账本。</small>
+<button id=pull>下载到本机</button> <button class=primary id=push>上传到云端</button> <button id=logout>退出</button></div>
+<button id=backup>导出本机备份</button>
+<div role=status id=msg></div></dialog>
 <main><section><div class=row><h2 id=heading></h2><small id=count></small></div>
 <form id=add><input id=task placeholder="写下要做的事…" required maxlength=160 aria-label=待办事项><button class=primary>＋ 添加</button></form>
 <progress id=bar value=0 max=1></progress><div id=tasks></div></section>
@@ -118,4 +148,92 @@ function render(){
 add.onsubmit=e=>{e.preventDefault();let text=task.value.trim();if(!text)return;(db.days[fmt(selected)]??=[]).push({text,done:false});task.value='';save();task.focus()}
 bookmark.onsubmit=e=>{e.preventDefault();let s=address.value.trim(),n=siteName.value.trim();try{let u=new URL(s.includes(':')?s:'https://'+s);if(!n||!['https:','http:'].includes(u.protocol))throw Error();db.sites.push([n,u.href]);bookmark.reset();save()}catch{alert('请填写名称和有效的 http 或 https 网址')}}
 refreshWeather();setInterval(refreshWeather,900000);tick();setInterval(tick,1000);render()
+const ledgerKey='xiaoman-v1'
+function readLocal(k,f){try{return JSON.parse(localStorage.getItem(k))??f}catch{return f}}
+function total(){
+ let cents=readLocal(ledgerKey,[]).filter(r=>r.d.startsWith(fmt(new Date()).slice(0,7))).reduce((s,r)=>s+r.v,0)
+ sum.textContent='¥'+(cents/100).toFixed(2)
+}
+openBook.onclick=()=>{frame.src='ledger.html';book.showModal()}
+book.onclose=()=>{frame.src='about:blank';total()}
+total()
+pad.value=db.note||''
+pad.oninput=()=>{db.note=pad.value;try{localStorage.setItem(key,JSON.stringify(db));noteStatus.textContent='已保存到本机'}catch{noteStatus.textContent='保存失败'}}
+let timer=readLocal('rihe-clock',{min:25,left:1500,end:0})
+function persist(){try{localStorage.setItem('rihe-clock',JSON.stringify(timer))}catch{warn()}}
+function draw(){
+ if(timer.end){
+ timer.left=Math.max(0,Math.ceil((timer.end-Date.now())/1000))
+ if(!timer.left){timer.end=0;persist()}
+ }
+ mode.textContent=timer.min===25?'专注 25 分':'休息 5 分'
+ digits.textContent=timer.left?[Math.floor(timer.left/60),timer.left%60].map(x=>String(x).padStart(2,'0')).join(':'):(timer.min===25?'专注完成':'休息结束')
+ run.textContent=timer.end?'暂停':timer.left===timer.min*60?'开始':timer.left?'继续':'再来一次'
+}
+function resetClock(){timer.end=0;timer.left=timer.min*60;persist();draw()}
+mode.onclick=()=>{timer.min=timer.min===25?5:25;resetClock()}
+resetTimer.onclick=resetClock
+run.onclick=()=>{draw();if(!timer.left)resetClock();timer.end=timer.end?0:Date.now()+timer.left*1000;persist();draw()}
+draw();setInterval(draw,300)
+function snapshot(){return {desk:db,ledger:readLocal(ledgerKey,[])}}
+backup.onclick=()=>{
+ let a=document.createElement('a');a.download='日和-'+today+'.json';a.href=URL.createObjectURL(new Blob([JSON.stringify(snapshot())],{type:'application/json'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)
+}
+let token='',rev=null,base='',pk='',owner=''
+;[endpoint.value,pub.value]=readLocal('rihe-config',['',''])
+cfg.open=!pub.value
+async function api(path,method='GET',body){
+ let headers={apikey:pk,'Content-Type':'application/json',Prefer:'return=representation'}
+ if(token)headers.Authorization='Bearer '+token
+ let r=await fetch(base+path,{method,headers,body:JSON.stringify(body),signal:AbortSignal.timeout(15000),redirect:'error'})
+ if(!r.ok)throw Error(r.status===409?'云端已有数据，请先下载':r.status===401?'登录已过期，请退出重登':'操作失败，请检查项目配置、邮箱验证、密码和数据库表。')
+ return r.status===204?null:r.json()
+}
+async function busy(fn){
+ const buttons=account.querySelectorAll('button')
+ buttons.forEach(b=>b.disabled=true);msg.textContent='处理中…'
+ try{msg.textContent=await fn()}catch(e){msg.textContent=e.message}
+ finally{buttons.forEach(b=>b.disabled=false)}
+}
+const table='/rest/v1/rihe_v1'
+auth.onsubmit=e=>{
+ e.preventDefault()
+ busy(async()=>{
+ base=endpoint.value.trim().replace(/\/$/,'');pk=pub.value.trim()
+ if(!/^https:\/\/[a-z0-9]+\.supabase\.co$/.test(base)||!pk.startsWith('sb_publishable_'))throw Error('请填写正确的项目地址和公开密钥')
+ try{localStorage.setItem('rihe-config',JSON.stringify([base,pk]))}catch{}
+ let register=e.submitter?.value==='signup'
+ let result=await api('/auth/v1/'+(register?'signup':'token?grant_type=password'),'POST',{email:email.value,password:pass.value})
+ pass.value=''
+ if(!result.access_token)return '请到邮箱确认注册，再回来登录。'
+ token=result.access_token;owner=result.user.id;who.textContent=result.user.email
+ auth.style.display='none';syncBox.hidden=false;rev=null
+ return '已登录。首次使用请点击下载，检查云端是否有数据。刷新页面后需重新登录。'
+ })
+}
+logout.onclick=()=>busy(async()=>{
+ let ok=true
+ try{await api('/auth/v1/logout?scope=local','POST')}catch{ok=false}
+ token='';rev=null;syncBox.hidden=true;auth.style.display='';who.textContent=''
+ return ok?'已退出，本机数据保留':'本机已退出，未确认远端会话注销'
+})
+pull.onclick=()=>busy(async()=>{
+ let [row]=await api(table+'?select=body,rev&owner=eq.'+owner)
+ if(!row){rev=0;return '云端为空，可以上传本机数据。'}
+ let {desk,ledger}=row.body
+ if(!desk?.days||!Array.isArray(desk.sites)||desk.sites.some(x=>!/^https?:\/\//i.test(x[1]))||!Array.isArray(ledger))throw Error('数据格式异常，已停止下载')
+ if(!confirm('下载将替换本机待办、笔记、网址、城市和账单。建议先导出备份。继续？'))return '已取消'
+ let old=localStorage.getItem(key)
+ localStorage.setItem(key,JSON.stringify(desk))
+ try{localStorage.setItem(ledgerKey,JSON.stringify(ledger))}catch(e){localStorage.setItem(key,old||'null');throw e}
+ db=desk;city=db.city||['北京',39.9,116.4];pad.value=db.note||'';render();total();refreshWeather();rev=row.rev
+ return '已下载版本 '+rev
+})
+push.onclick=()=>busy(async()=>{
+ if(rev===null)return '请先下载以确认云端版本'
+ if(!confirm('将当前设备的个人数据（包括账单和笔记）上传至 '+who.textContent+'？'))return '已取消'
+ let rows=await api(table+(rev?'?owner=eq.'+owner+'&rev=eq.'+rev:''),rev?'PATCH':'POST',{owner,body:snapshot(),rev:rev+1})
+ if(!rows.length)return '其他设备已更新，请导出本机备份后重新下载'
+ rev=rows[0].rev;return '已上传版本 '+rev
+})
 </script></html>
