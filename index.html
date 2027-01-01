@@ -1,0 +1,67 @@
+<!doctype html><html lang=zh-CN><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>日和 · 个人工作台</title>
+<style>
+*{box-sizing:border-box}body{background:#f4f5f1;color:#203f40;margin:auto;max-width:1120px;padding:24px 4%;font:15px Arial,"Microsoft Yahei",sans-serif}header,.row,form,label,a{display:flex;align-items:center;gap:10px}header,.row{justify-content:space-between}header{margin-bottom:22px;font-size:20px}small,p{font-size:13px;color:#647977}button,input{font:inherit;color:inherit;border:0;padding:10px;border-radius:10px;background:#f2f5f3;min-width:0}button{cursor:pointer;font-size:14px}button:hover,a:hover{background:#deebe6}article,section,dialog{background:white;border-radius:22px;padding:24px;border:none;color:inherit}article{position:relative;overflow:hidden;background:#f9e5c9;padding:32px}svg{position:absolute;right:0;bottom:0;height:100%;width:100%}article div{position:relative}time{font:600 clamp(46px,6vw,74px) Arial;letter-spacing:-2px;display:block;margin:6px 0}main{display:grid;grid-template-columns:1.4fr 1fr;gap:18px;margin:18px 0}section{min-width:0}h2{font-size:18px;margin:0}input:not([type=checkbox]){flex:1;padding:13px}form{margin:18px 0}.primary,#grid .active{background:#21685b;color:white}.primary{padding:13px 19px}.primary:hover{background:#194f43}#grid{display:grid;grid-template-columns:repeat(7,1fr);margin-top:15px;text-align:center;gap:3px}#grid button{background:transparent;position:relative;padding:9px 0}#grid button:hover{box-shadow:inset 0 0 0 1px #82bcaf}#grid small{padding:6px 0}.dot:after{content:'';position:absolute;bottom:2px;left:46%;background:#f09c56;width:5px;height:5px;border-radius:100%}#tasks .row{border-bottom:1px solid #eef2ee;padding:7px 0}label{overflow-wrap:anywhere;cursor:pointer;flex:1}input[type=checkbox]{width:18px;height:18px;flex:none;accent-color:#21685b}label:has(:checked){text-decoration:line-through;color:#81938b}#tasks button{background:none;color:#728782;font-size:18px}p{text-align:center;margin:50px auto;line-height:2}#links{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;margin-top:18px}a{text-decoration:none;background:#f6f7f5;color:inherit;padding:12px;border-radius:13px;overflow-wrap:anywhere;font-size:14px}a:after{content:'↗';margin-left:auto;color:#758983}i{font:bold 16px Arial;color:white;border-radius:10px;display:grid;place-items:center;width:32px;height:32px;flex:none}dialog{width:min(94%,420px)}dialog::backdrop{background:#122e2c66}dialog form{display:grid}#manage .row{margin-top:6px;overflow-wrap:anywhere}progress{width:100%;height:6px;accent-color:#21685b}#nav button{padding:7px 10px} @media(max-width:760px){main{grid-template-columns:1fr}section,article{padding:17px}svg{width:150%;right:-26%}article{height:185px}#links{grid-template-columns:1fr 1fr}a{padding:8px;gap:6px}header{font-size:17px}}
+</style>
+<header><b>🌤️ 日和 · 个人工作台</b><small id=statusText>仅本机保存</small></header>
+<article><svg viewBox="0 0 1000 220" preserveAspectRatio="none" aria-hidden="true">
+<defs><linearGradient id=sky x2="0" y2="1"><stop stop-color="#fae8d4"/><stop offset="1" stop-color="#ffcf9b"/></linearGradient></defs>
+<path fill="url(#sky)" d="M0 0H1000V220H0Z"/><circle cx="750" cy="97" r="60" fill="#ff9659"/>
+<path fill="#e9b38d" d="M260 220Q460 102 520 121T640 114T753 125L950 52L1000 70V220"/>
+<path fill="#98b2a4" d="M280 220L529 150L614 111L672 140L770 155L930 90L1000 64V220"/>
+<path fill="#4f8880" d="M320 220Q465 182 530 162T715 182Q847 148 1000 99V220"/>
+<path fill="#205455" d="M540 220Q650 172 716 188Q840 205 1000 123V220"/>
+<path d="M530 66q9 0 13 7q5-10 16-10m20-19q7 1 10 6q4-7 12-8m-1 41q6 0 9 5q4-7 12-7" stroke="#365852" stroke-width="2" fill="none"/></svg>
+<div><b id=greet></b><time id=clock></time><span id=stamp></span></div></article>
+<main><section><div class=row><h2 id=heading></h2><small id=count></small></div>
+<form id=add><input id=task placeholder="写下要做的事…" required maxlength=160 aria-label=待办事项><button class=primary>＋ 添加</button></form>
+<progress id=bar value=0 max=1></progress><div id=tasks></div></section>
+<section><div class=row><h2 id=month></h2><div id=nav><button onclick="move(-1)" aria-label=上月>‹</button> <button onclick="choose(new Date())">今天</button> <button onclick="move(1)" aria-label=下月>›</button></div></div><div id=grid></div></section></main>
+<section><div class=row><h2>快捷导航</h2><button onclick="settings.showModal()">管理网址</button></div><div id=links></div></section>
+<dialog id=settings><div class=row><h2>管理网址</h2><button onclick="settings.close()">关闭</button></div><form id=bookmark><input id=siteName placeholder="名称" maxlength=20 required><input id=address placeholder="网址，例如 github.com" required><button class=primary>添加网址</button></form><div id=manage></div></dialog>
+<script>
+const key='rihe-desk-v1',fmt=d=>d.toLocaleDateString('sv-SE')
+let selected=new Date(),today=fmt(selected),db={days:{},sites:[['GitHub','https://github.com/'],['ChatGPT','https://chatgpt.com/'],['百度','https://www.baidu.com/'],['哔哩哔哩','https://www.bilibili.com/'],['腾讯文档','https://docs.qq.com/']]}
+function warn(){statusText.textContent='无法保存，仅本次有效'}
+try{db=JSON.parse(localStorage.getItem(key))||db}catch{warn()}
+function save(){try{localStorage.setItem(key,JSON.stringify(db))}catch{warn()}render()}
+function tick(){
+ const d=new Date(),h=d.getHours()
+ clock.textContent=d.toTimeString().slice(0,8)
+ greet.textContent=h<6?'夜深了，注意休息':h<12?'早上好':h<18?'下午好':'晚上好'
+ stamp.textContent=d.toLocaleDateString('zh-CN',{dateStyle:'full'})
+ if(today!==fmt(d)){if(fmt(selected)===today)selected=d;today=fmt(d);render()}
+}
+function choose(d){selected=d;render()}
+function move(n){choose(new Date(selected.getFullYear(),selected.getMonth()+n,1))}
+function el(tag,parent,txt=''){let e=document.createElement(tag);e.textContent=txt;parent.append(e);return e}
+function removeBtn(parent,arr,i){let b=el('button',parent,'×');b.setAttribute('aria-label','删除');b.onclick=()=>{if(confirm('确定删除这一项？')){arr.splice(i,1);save()}}}
+function render(){
+ const y=selected.getFullYear(),m=selected.getMonth(),k=fmt(selected),arr=db.days[k]||[],done=arr.filter(t=>t.done).length
+ heading.textContent=(k===today?'今日':(m+1)+'月'+selected.getDate()+'日')+'待办'
+ count.textContent='已完成 '+done+' / '+arr.length
+ bar.max=arr.length||1;bar.value=done;tasks.replaceChildren()
+ if(!arr.length)el('p',tasks,'这一天还没有安排')
+ arr.forEach((t,i)=>{
+ let r=el('div',tasks);r.className='row';let l=el('label',r),c=el('input',l);c.type='checkbox';c.checked=t.done;l.append(t.text)
+ c.onchange=()=>{t.done=c.checked;save()};removeBtn(r,arr,i)
+ })
+ month.textContent=y+'年'+(m+1)+'月';grid.replaceChildren()
+ for(let s of '一二三四五六日')el('small',grid,s)
+ for(let n=(new Date(y,m,1).getDay()+6)%7;n>0;n--)el('span',grid)
+ for(let i=1;i<=new Date(y,m+1,0).getDate();i++){
+ let d=new Date(y,m,i),b=el('button',grid,i)
+ if(fmt(d)===k)b.classList.add('active')
+ if(db.days[fmt(d)]?.some(t=>!t.done))b.classList.add('dot')
+ b.onclick=()=>choose(d)
+ }
+ links.replaceChildren();manage.replaceChildren()
+ db.sites.forEach(([n,url],i)=>{
+ let a=el('a',links);a.href=url;a.target='_blank';a.rel='noopener noreferrer'
+ el('i',a,n[0].toUpperCase()).style.background=['#282b38','#23937c','#486be0','#e582a2','#3689bd'][i%5];a.append(n)
+ let r=el('div',manage);r.className='row';el('span',r,n);removeBtn(r,db.sites,i)
+ })
+}
+add.onsubmit=e=>{e.preventDefault();let text=task.value.trim();if(!text)return;(db.days[fmt(selected)]??=[]).push({text,done:false});task.value='';save();task.focus()}
+bookmark.onsubmit=e=>{e.preventDefault();let s=address.value.trim(),n=siteName.value.trim();try{let u=new URL(s.includes(':')?s:'https://'+s);if(!n||!['https:','http:'].includes(u.protocol))throw Error();db.sites.push([n,u.href]);bookmark.reset();save()}catch{alert('请填写名称和有效的 http 或 https 网址')}}
+tick();setInterval(tick,1000);render()
+</script></html>
